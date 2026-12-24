@@ -7,6 +7,8 @@ import classNames from 'classnames';
 import lodash from 'lodash';
 import { animated, useSpring } from '@react-spring/web';
 
+import type { Transcribe } from '../../services/voiceNote/types.std.ts';
+import { VoiceNoteTranscript } from './VoiceNoteTranscript.dom.tsx';
 import type { LocalizerType } from '../../types/Util.std.ts';
 import type { AttachmentForUIType } from '../../types/Attachment.std.ts';
 import type { MessageStatusType } from '../../types/message/MessageStatus.std.ts';
@@ -63,6 +65,7 @@ export type OwnProps = Readonly<{
 }>;
 
 export type DispatchProps = Readonly<{
+  transcribe?: Transcribe;
   pushPanelForConversation: PushPanelForConversationActionType;
   setPosition: (positionAsRatio: number) => void;
   setPlaybackRate: (rate: number) => void;
@@ -424,6 +427,22 @@ export function MessageAudio(props: Props): JSX.Element {
         {waveform}
       </div>
       {metadata}
+      {props.transcribe && state === State.Normal && audioUrl && (
+        <VoiceNoteTranscript
+          key={JSON.stringify([
+            id,
+            attachment.path,
+            attachment.digest,
+            expirationTimestamp,
+          ])}
+          transcribe={props.transcribe}
+          i18n={i18n}
+          url={audioUrl}
+          size={attachment.size}
+          duration={duration}
+          expires={expirationTimestamp}
+        />
+      )}
     </div>
   );
 }

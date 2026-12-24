@@ -7643,6 +7643,66 @@
     "messageformat": "Already a member",
     "description": "The label for contact checkboxes that are disabled because they're already a member"
   },
+  "icu:VoiceNote--transcribe": {
+    "messageformat": "Transcribe",
+    "description": "Inline voice note transcription action"
+  },
+  "icu:VoiceNote--collapse": {
+    "messageformat": "Hide transcript",
+    "description": "Inline voice note transcription action"
+  },
+  "icu:VoiceNote--retry": {
+    "messageformat": "Retry",
+    "description": "Inline voice note transcription action"
+  },
+  "icu:VoiceNote--download": {
+    "messageformat": "Download and continue",
+    "description": "Inline voice note transcription action"
+  },
+  "icu:VoiceNote--speechModel": {
+    "messageformat": "speech detection",
+    "description": "Voice activity detector in the list of required downloads"
+  },
+  "icu:VoiceNote--languageModel": {
+    "messageformat": "language identification",
+    "description": "Language detector in the list of required downloads"
+  },
+  "icu:VoiceNote--consent": {
+    "messageformat": "Download {models} ({size}) for on-device transcription? Hugging Face and its CDN can see your IP address, requested files and timing. Your audio and text stay on this device.",
+    "description": "Inline voice note transcription download prompt with model names and total size"
+  },
+  "icu:VoiceNote--detect": {
+    "messageformat": "Identifying language…",
+    "description": "Inline voice note transcription status"
+  },
+  "icu:VoiceNote--recognize": {
+    "messageformat": "Transcribing on this device…",
+    "description": "Inline voice note transcription status"
+  },
+  "icu:VoiceNote--downloading": {
+    "messageformat": "Downloading model… {percent}%",
+    "description": "Inline voice note transcription download status with percentage"
+  },
+  "icu:VoiceNote--noSpeech": {
+    "messageformat": "No speech detected.",
+    "description": "Inline voice note transcription status"
+  },
+  "icu:VoiceNote--unsupported": {
+    "messageformat": "Language not supported.",
+    "description": "Inline voice note transcription status"
+  },
+  "icu:VoiceNote--tooLong": {
+    "messageformat": "Only voice notes up to 5 minutes and 16 MiB can be transcribed.",
+    "description": "Inline voice note transcription status"
+  },
+  "icu:VoiceNote--failed": {
+    "messageformat": "Couldn’t transcribe this voice note.",
+    "description": "Inline voice note transcription status"
+  },
+  "icu:VoiceNote--downloadFailed": {
+    "messageformat": "Couldn’t download or verify the model.",
+    "description": "Inline voice note transcription status"
+  },
   "icu:MessageAudio--play": {
     "messageformat": "Play audio attachment",
     "description": "Aria label for audio attachment's Play button"
