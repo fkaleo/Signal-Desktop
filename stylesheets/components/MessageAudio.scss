@@ -156,3 +156,35 @@ $audio-attachment-button-margin-small: 4px;
     }
   }
 }
+
+.VoiceNoteTranscript {
+  margin-block-start: 4px;
+  overflow-wrap: anywhere;
+
+  [role='status']:not(:empty) {
+    margin-block: 4px;
+    user-select: text;
+  }
+
+  button {
+    @include mixins.font-caption;
+    border: none;
+    padding-block: 4px;
+    padding-inline: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+
+    & + button {
+      margin-inline-start: 12px;
+    }
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      @include mixins.axo-focus-ring;
+    }
+  }
+}
