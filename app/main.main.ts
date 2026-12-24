@@ -1818,6 +1818,10 @@ function getSQLKey(): string {
     safeStorageBackend
   );
 
+  if (config.has('requireSafeStorage') && config.get('requireSafeStorage')) {
+    strictAssert(isEncryptionAvailable, 'Secure storage is required');
+  }
+
   // On Linux the backend can change based on desktop environment and command line flags.
   // If the backend changes we won't be able to decrypt the key.
   if (
@@ -2828,23 +2832,28 @@ app.on(
   }
 );
 
-if (!app.isDefaultProtocolClient('sgnl')) {
-  log.info('setting signal as the default app for the sgnl url scheme');
-  app.setAsDefaultProtocolClient('sgnl');
-} else {
-  log.info(
-    'signal is already registered as the default app for the sgnl url scheme.'
-  );
-}
-if (!app.isDefaultProtocolClient('signalcaptcha')) {
-  log.info(
-    'setting signal as the default app for the signalcaptcha url scheme'
-  );
-  app.setAsDefaultProtocolClient('signalcaptcha');
-} else {
-  log.info(
-    'signal is already registered as the default app for the sgnl url scheme.'
-  );
+if (
+  !config.has('disableProtocolRegistration') ||
+  !config.get('disableProtocolRegistration')
+) {
+  if (!app.isDefaultProtocolClient('sgnl')) {
+    log.info('setting signal as the default app for the sgnl url scheme');
+    app.setAsDefaultProtocolClient('sgnl');
+  } else {
+    log.info(
+      'signal is already registered as the default app for the sgnl url scheme.'
+    );
+  }
+  if (!app.isDefaultProtocolClient('signalcaptcha')) {
+    log.info(
+      'setting signal as the default app for the signalcaptcha url scheme'
+    );
+    app.setAsDefaultProtocolClient('signalcaptcha');
+  } else {
+    log.info(
+      'signal is already registered as the default app for the sgnl url scheme.'
+    );
+  }
 }
 
 ipc.on('set-badge-count', (_event: Electron.Event, badgeCount: number) => {
