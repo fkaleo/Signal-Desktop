@@ -157,35 +157,87 @@ $audio-attachment-button-margin-small: 4px;
   }
 }
 
-.VoiceNoteTranscript {
-  margin-block-start: 4px;
-  overflow-wrap: anywhere;
+.module-message__audio-attachment:has(> .VoiceNoteTranscript) {
+  position: relative;
 
-  [role='status']:not(:empty) {
-    @include mixins.font-body-1;
-    margin-block: 4px;
-    user-select: text;
+  .module-message__audio-attachment__button-and-waveform {
+    padding-inline-end: 36px;
+  }
+
+  .WaveformScrubber {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .Waveform {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+}
+
+.VoiceNoteTranscript {
+  color: variables.$color-white-alpha-90;
+
+  .module-message__audio-attachment--incoming & {
+    color: light-dark(variables.$color-gray-90, variables.$color-gray-05);
   }
 
   button {
-    @include mixins.font-caption;
     border: none;
-    padding-block: 4px;
-    padding-inline: 0;
-    background: transparent;
     color: inherit;
     cursor: pointer;
-
-    & + button {
-      margin-inline-start: 12px;
-    }
-
-    &:hover {
-      text-decoration: underline;
-    }
 
     &:focus-visible {
       @include mixins.axo-focus-ring;
     }
+  }
+
+  &__toggle {
+    position: absolute;
+    inset-block-start: 3px;
+    inset-inline-end: 0;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border-radius: 9px;
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
+
+    &:hover,
+    &[aria-expanded='true'] {
+      background-color: color-mix(in srgb, currentColor 18%, transparent);
+    }
+  }
+
+  &__panel {
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+
+  [role='status']:not(:empty) {
+    @include mixins.font-body-1;
+    margin-block-start: 8px;
+    border-block-start: 1px solid
+      color-mix(in srgb, currentColor 18%, transparent);
+    padding-block: 8px 4px;
+    padding-inline: 2px;
+    user-select: text;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: opacity 150ms ease-out;
+
+      @starting-style {
+        opacity: 0;
+      }
+    }
+  }
+
+  &__action {
+    @include mixins.font-body-2-medium;
+    padding-block: 4px;
+    padding-inline: 2px;
+    background: transparent;
+    text-decoration: underline;
   }
 }

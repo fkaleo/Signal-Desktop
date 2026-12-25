@@ -28,8 +28,13 @@ describe('VoiceNoteTranscript', () => {
           />
         );
       });
+      const toggle = bubble.querySelector('button');
+      assert.isOk(toggle);
+      const { i18n } = window.SignalContext;
+      assert.strictEqual(toggle.ariaLabel, i18n('icu:VoiceNote--transcribe'));
+      assert.strictEqual(toggle.ariaExpanded, 'false');
       await act(async () => {
-        bubble.querySelector('button')?.click();
+        toggle.click();
       });
 
       const status = bubble.querySelector('[role="status"]');
@@ -41,6 +46,11 @@ describe('VoiceNoteTranscript', () => {
       assert.isOk(first);
       assert.isOk(second);
       assert.isAtLeast(second.top, first.bottom);
+      assert.strictEqual(toggle.ariaLabel, i18n('icu:VoiceNote--collapse'));
+      assert.strictEqual(toggle.ariaExpanded, 'true');
+      act(() => toggle.click());
+      assert.strictEqual(status.textContent, '');
+      assert.strictEqual(toggle.ariaExpanded, 'false');
     } finally {
       act(() => root.unmount());
       bubble.remove();

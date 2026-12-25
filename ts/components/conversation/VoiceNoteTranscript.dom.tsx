@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { useId, useLayoutEffect, useRef, useState, type JSX } from 'react';
+import { AxoSymbol } from '@signalapp/axo/AxoSymbol';
 import type { LocalizerType } from '../../types/Util.std.ts';
 import type {
   Progress,
@@ -70,6 +71,7 @@ export function VoiceNoteTranscript({
 }: Props): JSX.Element | null {
   const [view, setView] = useState<Progress | Result | 'expired'>();
   const region = useId();
+  const panel = useRef<HTMLDivElement>(null);
   const job = useRef<AbortController | undefined>(undefined);
 
   // Unmount synchronously invalidates work, including queued jobs and consent.
@@ -138,7 +140,6 @@ export function VoiceNoteTranscript({
   let action: string | undefined;
   switch (view?.state) {
     case undefined:
-      action = i18n('icu:VoiceNote--transcribe');
       break;
     case 'consent':
       content = i18n('icu:VoiceNote--consent', {
@@ -201,13 +202,48 @@ export function VoiceNoteTranscript({
       throw new Error('Unexpected voice note state');
   }
 
+  const busy =
+    view?.state === 'detect' ||
+    view?.state === 'recognize' ||
+    view?.state === 'downloading';
+  const cancel = busy || view?.state === 'consent';
+  let label = i18n('icu:VoiceNote--transcribe');
+  let symbol: AxoSymbol.Name = 'text-square';
+  if (cancel) {
+    label = i18n('icu:cancel');
+    symbol = 'x';
+  } else if (view) {
+    label = i18n('icu:VoiceNote--collapse');
+    symbol = 'chevron-up';
+  }
+
+  function toggle() {
+    const node = panel.current;
+    node?.getAnimations().forEach(animation => animation.cancel());
+    if (!view) {
+      drop(start());
+      return;
+    }
+    job.current?.abort();
+    if (
+      node &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      // Animate the space, discarding the text and aborting work immediately.
+      node.animate([{ height: `${node.offsetHeight}px` }, { height: '0px' }], {
+        duration: 150,
+        easing: 'ease-out',
+      });
+    }
+    setView(undefined);
+  }
+
   return (
     // Keep selection and button events from toggling the parent audio player.
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
     <div
       className="VoiceNoteTranscript"
       role="group"
-      dir="auto"
       onClick={event => event.stopPropagation()}
       onKeyDown={event => {
         if (event.key === 'Enter' || event.key === ' ') {
@@ -215,34 +251,31 @@ export function VoiceNoteTranscript({
         }
       }}
     >
-      <div id={region} role="status" dir="auto">
-        {content}
+      <button
+        type="button"
+        className="VoiceNoteTranscript__toggle"
+        aria-controls={region}
+        aria-label={label}
+        aria-expanded={view != null}
+        title={label}
+        onClick={toggle}
+      >
+        <AxoSymbol.Icon symbol={symbol} size={18} label={null} />
+      </button>
+      <div id={region} ref={panel} className="VoiceNoteTranscript__panel">
+        <div role="status" dir="auto">
+          {content}
+        </div>
+        {action && (
+          <button
+            type="button"
+            className="VoiceNoteTranscript__action"
+            onClick={() => drop(start())}
+          >
+            {action}
+          </button>
+        )}
       </div>
-      {action && (
-        <button
-          type="button"
-          aria-controls={region}
-          aria-expanded={view != null}
-          onClick={() => drop(start())}
-        >
-          {action}
-        </button>
-      )}
-      {view && (
-        <button
-          type="button"
-          aria-controls={region}
-          aria-expanded
-          onClick={() => {
-            job.current?.abort();
-            setView(undefined);
-          }}
-        >
-          {view.state === 'done'
-            ? i18n('icu:VoiceNote--collapse')
-            : i18n('icu:cancel')}
-        </button>
-      )}
     </div>
   );
 }
