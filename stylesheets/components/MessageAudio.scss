@@ -211,6 +211,8 @@ $audio-attachment-button-margin-small: 4px;
   }
 
   &__panel {
+    // Let the player set the bubble width, including while collapsing.
+    contain: inline-size;
     overflow: hidden;
     overflow-wrap: anywhere;
   }
