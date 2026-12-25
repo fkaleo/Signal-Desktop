@@ -162,6 +162,7 @@ $audio-attachment-button-margin-small: 4px;
   overflow-wrap: anywhere;
 
   [role='status']:not(:empty) {
+    @include mixins.font-body-1;
     margin-block: 4px;
     user-select: text;
   }
