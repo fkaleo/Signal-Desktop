@@ -7699,9 +7699,9 @@
     "messageformat": "Language not supported.",
     "description": "Inline voice note transcription status"
   },
-  "icu:VoiceNote--tooLong": {
-    "messageformat": "Only voice notes up to 5 minutes and 16 MiB can be transcribed.",
-    "description": "Inline voice note transcription status"
+  "icu:VoiceNote--progress": {
+    "messageformat": "{stage} {fractionComplete, number, percent}",
+    "description": "Progress through the recording during language identification or transcription"
   },
   "icu:VoiceNote--failed": {
     "messageformat": "Couldn’t transcribe this voice note.",

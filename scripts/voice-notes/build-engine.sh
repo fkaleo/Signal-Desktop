@@ -14,6 +14,7 @@ fi
 echo "535bb570b41437c9e33f180bcd2a36182c0c6a312b115cfb6cdaa7f48ab85a22  $crate" | shasum -a 256 -c -
 tar -xzf "$crate" -C "$out"
 src="$out/tinyasr-0.1.0"
+patch -d "$src" -p1 < tinyasr-stream.patch
 cp "$src/LICENSE" "$out/tinyasr-GPL-3.0.txt"
 cargo build --manifest-path "$src/Cargo.toml" --locked --offline --release
 rustc --edition=2024 -C panic=abort -O --extern tinyasr="$src/target/release/libtinyasr.rlib" \

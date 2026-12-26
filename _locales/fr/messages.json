@@ -5793,8 +5793,8 @@
   "icu:VoiceNote--unsupported": {
     "messageformat": "Langue non prise en charge."
   },
-  "icu:VoiceNote--tooLong": {
-    "messageformat": "Seuls les messages vocaux de 5 minutes et 16 Mio maximum peuvent être transcrits."
+  "icu:VoiceNote--progress": {
+    "messageformat": "{stage} {fractionComplete, number, percent}"
   },
   "icu:VoiceNote--failed": {
     "messageformat": "Impossible de transcrire ce message vocal."

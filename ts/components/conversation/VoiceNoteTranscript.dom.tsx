@@ -11,11 +11,7 @@ import type {
   Transcribe,
 } from '../../services/voiceNote/types.std.ts';
 import { drop } from '../../util/drop.std.ts';
-import { strictAssert } from '../../util/assert.std.ts';
-
-const RATE = 16000;
-const MAX_SECONDS = 300;
-const MAX_BYTES = 16 * 1024 * 1024;
+import { decodeVoiceNote } from '../../services/voiceNote/decode.dom.ts';
 
 function modelName(i18n: LocalizerType, model: Model): string {
   if (model.file === 'silero_vad.onnx.gz') {
@@ -31,41 +27,6 @@ function modelName(i18n: LocalizerType, model: Model): string {
       code => intl.formatDisplayName(code, { type: 'language' }) ?? code
     )
   );
-}
-
-async function decode(
-  url: string,
-  size: number,
-  signal: AbortSignal
-): Promise<Float32Array<ArrayBuffer> | undefined> {
-  strictAssert(url.startsWith('attachment://v2/'), 'Expected local voice note');
-  const response = await fetch(url, {
-    signal,
-    cache: 'no-store',
-    redirect: 'error',
-  });
-  strictAssert(response.ok, 'Missing voice note');
-  const raw = await response.arrayBuffer();
-  strictAssert(raw.byteLength === size, 'Incomplete voice note');
-  signal.throwIfAborted();
-  const context = new OfflineAudioContext(1, 1, RATE);
-  const audio = await context.decodeAudioData(raw);
-  signal.throwIfAborted();
-  if (audio.length > RATE * MAX_SECONDS) {
-    return undefined;
-  }
-  if (audio.numberOfChannels === 1) {
-    return audio.getChannelData(0);
-  }
-  const pcm = new Float32Array(audio.length);
-  for (let channel = 0; channel < audio.numberOfChannels; channel += 1) {
-    const samples = audio.getChannelData(channel);
-    for (let i = 0; i < audio.length; i += 1) {
-      pcm[i] = (pcm[i] ?? 0) + (samples[i] ?? 0) / audio.numberOfChannels;
-    }
-    samples.fill(0);
-  }
-  return pcm;
 }
 
 type Props = {
@@ -120,10 +81,6 @@ export function VoiceNoteTranscript({
     if (view === 'expired' || (expires != null && expires <= Date.now())) {
       return;
     }
-    if (duration > MAX_SECONDS || size > MAX_BYTES) {
-      setView({ state: 'tooLong' });
-      return;
-    }
     job.current?.abort();
     job.current = new AbortController();
     const { signal } = job.current;
@@ -139,7 +96,7 @@ export function VoiceNoteTranscript({
           signal,
           approved: view?.state === 'consent' ? view.models : [],
           progress: update,
-          decode: () => decode(url, size, signal),
+          decode: streamSignal => decodeVoiceNote(url, size, streamSignal),
         })
       );
     } catch {
@@ -183,11 +140,20 @@ export function VoiceNoteTranscript({
       });
       break;
     case 'detect':
-      content = i18n('icu:VoiceNote--detect');
+    case 'recognize': {
+      const stage =
+        view.state === 'detect'
+          ? i18n('icu:VoiceNote--detect')
+          : i18n('icu:VoiceNote--recognize');
+      content =
+        view.seconds && duration > 0
+          ? i18n('icu:VoiceNote--progress', {
+              stage,
+              fractionComplete: Math.min(view.seconds / duration, 0.99),
+            })
+          : stage;
       break;
-    case 'recognize':
-      content = i18n('icu:VoiceNote--recognize');
-      break;
+    }
     case 'failed':
       content = i18n('icu:VoiceNote--failed');
       action = i18n('icu:VoiceNote--retry');
@@ -195,9 +161,6 @@ export function VoiceNoteTranscript({
     case 'downloadFailed':
       content = i18n('icu:VoiceNote--downloadFailed');
       action = i18n('icu:VoiceNote--retry');
-      break;
-    case 'tooLong':
-      content = i18n('icu:VoiceNote--tooLong');
       break;
     case 'unsupported':
       content = i18n('icu:VoiceNote--unsupported');

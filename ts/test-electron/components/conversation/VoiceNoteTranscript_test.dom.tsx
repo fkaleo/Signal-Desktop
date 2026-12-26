@@ -72,6 +72,41 @@ describe('VoiceNoteTranscript', () => {
     }
   });
 
+  it('reports progress on a long note and discards late words after cancellation', async () => {
+    const bubble = document.createElement('div');
+    const root = createRoot(bubble);
+    const pending = Promise.withResolvers<Result>();
+    let job: AbortSignal | undefined;
+    try {
+      act(() => {
+        root.render(
+          <VoiceNoteTranscript
+            i18n={setupI18n('fr', frMessages)}
+            url="attachment://v2/test"
+            size={32 * 1024 * 1024}
+            duration={600}
+            transcribe={({ signal, progress }) => {
+              job = signal;
+              progress({ state: 'recognize', seconds: 360 });
+              return pending.promise;
+            }}
+          />
+        );
+      });
+      const toggle = bubble.querySelector('button');
+      assert.isOk(toggle);
+      act(() => toggle.click());
+      assert.match(bubble.textContent, /60\s%/);
+      act(() => toggle.click());
+      assert.isTrue(job?.aborted);
+      await act(async () => pending.resolve({ state: 'done', text: 'late' }));
+      assert.strictEqual(bubble.textContent, '');
+      assert.strictEqual(toggle.ariaExpanded, 'false');
+    } finally {
+      act(() => root.unmount());
+    }
+  });
+
   it('keeps wrapped lines separate inside a message bubble', async () => {
     const bubble = document.createElement('div');
     bubble.className = 'module-message__container-outer';
