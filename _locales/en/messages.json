@@ -7643,6 +7643,74 @@
     "messageformat": "Already a member",
     "description": "The label for contact checkboxes that are disabled because they're already a member"
   },
+  "icu:VoiceNote--transcribe": {
+    "messageformat": "Transcribe",
+    "description": "Inline voice note transcription action"
+  },
+  "icu:VoiceNote--collapse": {
+    "messageformat": "Hide transcript",
+    "description": "Inline voice note transcription action"
+  },
+  "icu:VoiceNote--retry": {
+    "messageformat": "Retry",
+    "description": "Inline voice note transcription action"
+  },
+  "icu:VoiceNote--download": {
+    "messageformat": "Download and continue",
+    "description": "Inline voice note transcription action"
+  },
+  "icu:VoiceNote--speechModel": {
+    "messageformat": "speech detection",
+    "description": "Voice activity detector in the list of required downloads"
+  },
+  "icu:VoiceNote--languageModel": {
+    "messageformat": "language identification",
+    "description": "Language detector in the list of required downloads"
+  },
+  "icu:VoiceNote--consent": {
+    "messageformat": "Download {size} from Hugging Face ({models})? Transcription runs on this device without uploading audio or text.",
+    "description": "Ask before downloading missing voice models. The model list names detectors or all languages in a shared pack."
+  },
+  "icu:VoiceNote--downloadDetails": {
+    "messageformat": "What Hugging Face sees",
+    "description": "Expand to see what the voice model host learns during a download"
+  },
+  "icu:VoiceNote--privacy": {
+    "messageformat": "Hugging Face and its CDN can see your IP address, which files you request and when.",
+    "description": "Download metadata disclosure shown before consenting to voice model downloads"
+  },
+  "icu:VoiceNote--detect": {
+    "messageformat": "Identifying language…",
+    "description": "Inline voice note transcription status"
+  },
+  "icu:VoiceNote--recognize": {
+    "messageformat": "Transcribing on this device…",
+    "description": "Inline voice note transcription status"
+  },
+  "icu:VoiceNote--downloading": {
+    "messageformat": "Downloading… {fractionComplete, number, percent} · {model}",
+    "description": "Progress across the approved download, followed by the current detector or language pack"
+  },
+  "icu:VoiceNote--noSpeech": {
+    "messageformat": "No speech detected.",
+    "description": "Inline voice note transcription status"
+  },
+  "icu:VoiceNote--unsupported": {
+    "messageformat": "Language not supported.",
+    "description": "Inline voice note transcription status"
+  },
+  "icu:VoiceNote--progress": {
+    "messageformat": "{stage} {fractionComplete, number, percent}",
+    "description": "Progress through the recording during language identification or transcription"
+  },
+  "icu:VoiceNote--failed": {
+    "messageformat": "Couldn’t transcribe this voice note.",
+    "description": "Inline voice note transcription status"
+  },
+  "icu:VoiceNote--downloadFailed": {
+    "messageformat": "Couldn’t download or verify the model.",
+    "description": "Inline voice note transcription status"
+  },
   "icu:MessageAudio--play": {
     "messageformat": "Play audio attachment",
     "description": "Aria label for audio attachment's Play button"

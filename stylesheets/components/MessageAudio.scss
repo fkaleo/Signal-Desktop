@@ -156,3 +156,103 @@ $audio-attachment-button-margin-small: 4px;
     }
   }
 }
+
+.module-message__audio-attachment:has(> .VoiceNoteTranscript) {
+  position: relative;
+
+  .module-message__audio-attachment__button-and-waveform {
+    padding-inline-end: 36px;
+  }
+
+  .WaveformScrubber {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .Waveform {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+}
+
+.VoiceNoteTranscript {
+  color: variables.$color-white-alpha-90;
+
+  .module-message__audio-attachment--incoming & {
+    color: light-dark(variables.$color-gray-90, variables.$color-gray-05);
+  }
+
+  button {
+    border: none;
+    color: inherit;
+    cursor: pointer;
+
+    &:focus-visible {
+      @include mixins.axo-focus-ring;
+    }
+  }
+
+  &__toggle {
+    position: absolute;
+    inset-block-start: 3px;
+    inset-inline-end: 0;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border-radius: 9px;
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
+
+    &:hover,
+    &[aria-expanded='true'] {
+      background-color: color-mix(in srgb, currentColor 18%, transparent);
+    }
+  }
+
+  &__panel {
+    // Let the player set the bubble width, including while collapsing.
+    contain: inline-size;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+
+  [role='status']:not(:empty) {
+    @include mixins.font-body-1;
+    margin-block-start: 8px;
+    border-block-start: 1px solid
+      color-mix(in srgb, currentColor 18%, transparent);
+    padding-block: 8px 4px;
+    padding-inline: 2px;
+    user-select: text;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: opacity 150ms ease-out;
+
+      @starting-style {
+        opacity: 0;
+      }
+    }
+  }
+
+  &__privacy {
+    @include mixins.font-body-2;
+    margin: 4px;
+
+    summary {
+      cursor: pointer;
+
+      &:focus-visible {
+        @include mixins.axo-focus-ring;
+      }
+    }
+  }
+
+  &__action {
+    @include mixins.font-body-2-medium;
+    padding-block: 4px;
+    padding-inline: 2px;
+    background: transparent;
+    text-decoration: underline;
+  }
+}
