@@ -7668,8 +7668,16 @@
     "description": "Language detector in the list of required downloads"
   },
   "icu:VoiceNote--consent": {
-    "messageformat": "Download {models} ({size}) for on-device transcription? Hugging Face and its CDN can see your IP address, requested files and timing. Your audio and text stay on this device.",
-    "description": "Inline voice note transcription download prompt with model names and total size"
+    "messageformat": "Download {size} from Hugging Face ({models})? Transcription runs on this device without uploading audio or text.",
+    "description": "Ask before downloading missing voice models. The model list names detectors or all languages in a shared pack."
+  },
+  "icu:VoiceNote--downloadDetails": {
+    "messageformat": "What Hugging Face sees",
+    "description": "Expand to see what the voice model host learns during a download"
+  },
+  "icu:VoiceNote--privacy": {
+    "messageformat": "Hugging Face and its CDN can see your IP address, which files you request and when.",
+    "description": "Download metadata disclosure shown before consenting to voice model downloads"
   },
   "icu:VoiceNote--detect": {
     "messageformat": "Identifying language…",
@@ -7680,8 +7688,8 @@
     "description": "Inline voice note transcription status"
   },
   "icu:VoiceNote--downloading": {
-    "messageformat": "Downloading model… {percent}%",
-    "description": "Inline voice note transcription download status with percentage"
+    "messageformat": "Downloading… {fractionComplete, number, percent} · {model}",
+    "description": "Progress across the approved download, followed by the current detector or language pack"
   },
   "icu:VoiceNote--noSpeech": {
     "messageformat": "No speech detected.",

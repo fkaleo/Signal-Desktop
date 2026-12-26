@@ -5751,6 +5751,57 @@
   "icu:alreadyAMember": {
     "messageformat": "Déjà membre"
   },
+  "icu:VoiceNote--transcribe": {
+    "messageformat": "Transcrire"
+  },
+  "icu:VoiceNote--collapse": {
+    "messageformat": "Masquer la transcription"
+  },
+  "icu:VoiceNote--retry": {
+    "messageformat": "Réessayer"
+  },
+  "icu:VoiceNote--download": {
+    "messageformat": "Télécharger et continuer"
+  },
+  "icu:VoiceNote--speechModel": {
+    "messageformat": "détection de la parole"
+  },
+  "icu:VoiceNote--languageModel": {
+    "messageformat": "identification de la langue"
+  },
+  "icu:VoiceNote--consent": {
+    "messageformat": "Télécharger {size} depuis Hugging Face ({models}) ? Transcription locale, sans envoi de l’audio ni du texte."
+  },
+  "icu:VoiceNote--downloadDetails": {
+    "messageformat": "Ce que voit Hugging Face"
+  },
+  "icu:VoiceNote--privacy": {
+    "messageformat": "Hugging Face et son CDN peuvent voir votre adresse IP, les fichiers demandés et l’heure du téléchargement."
+  },
+  "icu:VoiceNote--detect": {
+    "messageformat": "Identification de la langue…"
+  },
+  "icu:VoiceNote--recognize": {
+    "messageformat": "Transcription sur cet appareil…"
+  },
+  "icu:VoiceNote--downloading": {
+    "messageformat": "Téléchargement… {fractionComplete, number, percent} · {model}"
+  },
+  "icu:VoiceNote--noSpeech": {
+    "messageformat": "Aucune parole détectée."
+  },
+  "icu:VoiceNote--unsupported": {
+    "messageformat": "Langue non prise en charge."
+  },
+  "icu:VoiceNote--tooLong": {
+    "messageformat": "Seuls les messages vocaux de 5 minutes et 16 Mio maximum peuvent être transcrits."
+  },
+  "icu:VoiceNote--failed": {
+    "messageformat": "Impossible de transcrire ce message vocal."
+  },
+  "icu:VoiceNote--downloadFailed": {
+    "messageformat": "Impossible de télécharger ou de vérifier le modèle."
+  },
   "icu:MessageAudio--play": {
     "messageformat": "Lire le fichier audio en pièce jointe"
   },

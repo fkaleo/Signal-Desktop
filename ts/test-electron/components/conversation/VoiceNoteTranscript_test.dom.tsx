@@ -5,9 +5,73 @@ import { assert } from 'chai';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 
+import frMessages from '../../../../_locales/fr/messages.json';
 import { VoiceNoteTranscript } from '../../../components/conversation/VoiceNoteTranscript.dom.tsx';
+import type { Result } from '../../../services/voiceNote/types.std.ts';
+import { setupI18n } from '../../../util/setupI18n.dom.tsx';
 
 describe('VoiceNoteTranscript', () => {
+  it('localizes a shared pack and keeps download details separate from consent', async () => {
+    const bubble = document.createElement('div');
+    const root = createRoot(bubble);
+    const model = { file: 'fr-de.tzf.gz', bytes: 32_300_000, sha256: 'test' };
+    const pending = Promise.withResolvers<Result>();
+    const i18n = setupI18n('fr', frMessages);
+    try {
+      act(() => {
+        root.render(
+          <VoiceNoteTranscript
+            i18n={i18n}
+            url="attachment://v2/test"
+            size={1}
+            duration={1}
+            transcribe={async ({ approved, progress }) => {
+              if (!approved.includes(model)) {
+                return { state: 'consent', models: [model] };
+              }
+              progress({ state: 'downloading', model, fractionComplete: 0.42 });
+              return pending.promise;
+            }}
+          />
+        );
+      });
+      const toggle = bubble.querySelector('button');
+      assert.isOk(toggle);
+      await act(async () => toggle.click());
+      const status = bubble.querySelector('[role="status"]');
+      const disclosure = bubble.querySelector('details');
+      const summary = bubble.querySelector('summary');
+      const download = bubble.querySelector<HTMLButtonElement>(
+        '.VoiceNoteTranscript__action'
+      );
+      assert.isOk(status);
+      assert.isOk(disclosure);
+      assert.isOk(summary);
+      assert.isOk(download);
+      assert.match(status.textContent, /32,3\sMo/);
+      assert.include(status.textContent, 'français et allemand');
+      assert.include(status.textContent, 'Hugging Face');
+      assert.notInclude(status.textContent, 'adresse IP');
+      assert.isFalse(disclosure.open);
+      assert.strictEqual(
+        summary.textContent,
+        i18n('icu:VoiceNote--downloadDetails')
+      );
+      act(() => summary.click());
+      assert.isTrue(disclosure.open);
+      assert.include(disclosure.textContent, 'adresse IP');
+      assert.strictEqual(download.textContent, 'Télécharger et continuer');
+      await act(async () => download.click());
+      assert.isNull(bubble.querySelector('details'));
+      assert.match(status.textContent, /42\s%/);
+      assert.include(status.textContent, 'français et allemand');
+      await act(async () => pending.resolve({ state: 'downloadFailed' }));
+      assert.include(bubble.textContent, 'Réessayer');
+    } finally {
+      act(() => root.unmount());
+    }
+  });
+
   it('keeps wrapped lines separate inside a message bubble', async () => {
     const bubble = document.createElement('div');
     bubble.className = 'module-message__container-outer';

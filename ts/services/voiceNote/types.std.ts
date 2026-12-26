@@ -5,7 +5,7 @@ export type Model = Readonly<{ file: string; bytes: number; sha256: string }>;
 
 export type Progress =
   | { state: 'detect' | 'recognize' }
-  | { state: 'downloading'; percent: number };
+  | { state: 'downloading'; model: Model; fractionComplete: number };
 
 export type Result =
   | { state: 'consent'; models: ReadonlyArray<Model> }

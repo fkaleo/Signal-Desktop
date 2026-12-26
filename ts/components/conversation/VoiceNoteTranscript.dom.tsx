@@ -5,17 +5,33 @@ import { useId, useLayoutEffect, useRef, useState, type JSX } from 'react';
 import { AxoSymbol } from '@signalapp/axo/AxoSymbol';
 import type { LocalizerType } from '../../types/Util.std.ts';
 import type {
+  Model,
   Progress,
   Result,
   Transcribe,
 } from '../../services/voiceNote/types.std.ts';
-import { formatFileSize } from '../../util/formatFileSize.std.ts';
 import { drop } from '../../util/drop.std.ts';
 import { strictAssert } from '../../util/assert.std.ts';
 
 const RATE = 16000;
 const MAX_SECONDS = 300;
 const MAX_BYTES = 16 * 1024 * 1024;
+
+function modelName(i18n: LocalizerType, model: Model): string {
+  if (model.file === 'silero_vad.onnx.gz') {
+    return i18n('icu:VoiceNote--speechModel');
+  }
+  if (model.file === 'tinylid.bin.gz') {
+    return i18n('icu:VoiceNote--languageModel');
+  }
+  const intl = i18n.getIntl();
+  const languages = model.file.replace(/\.tzf\.gz$/, '').split('-');
+  return intl.formatList(
+    languages.map(
+      code => intl.formatDisplayName(code, { type: 'language' }) ?? code
+    )
+  );
+}
 
 async function decode(
   url: string,
@@ -141,38 +157,29 @@ export function VoiceNoteTranscript({
   switch (view?.state) {
     case undefined:
       break;
-    case 'consent':
+    case 'consent': {
+      const intl = i18n.getIntl();
+      const bytes = view.models.reduce((sum, model) => sum + model.bytes, 0);
       content = i18n('icu:VoiceNote--consent', {
-        models: view.models
-          .map(model => {
-            if (model.file === 'silero_vad.onnx.gz') {
-              return i18n('icu:VoiceNote--speechModel');
-            }
-            if (model.file === 'tinylid.bin.gz') {
-              return i18n('icu:VoiceNote--languageModel');
-            }
-            const names = new Intl.DisplayNames(i18n.getLocale(), {
-              type: 'language',
-            });
-            return model.file
-              .split('.')[0]
-              ?.split('-')
-              .map(code => names.of(code) ?? code)
-              .join(' / ');
-          })
-          .join(', '),
-        size: formatFileSize(
-          view.models.reduce((sum, model) => sum + model.bytes, 0)
+        models: intl.formatList(
+          view.models.map(model => modelName(i18n, model))
         ),
+        size: intl.formatNumber(bytes / 1_000_000, {
+          style: 'unit',
+          unit: 'megabyte',
+          maximumFractionDigits: 1,
+        }),
       });
       action = i18n('icu:VoiceNote--download');
       break;
+    }
     case 'done':
       content = view.text;
       break;
     case 'downloading':
       content = i18n('icu:VoiceNote--downloading', {
-        percent: String(view.percent),
+        model: modelName(i18n, view.model),
+        fractionComplete: view.fractionComplete,
       });
       break;
     case 'detect':
@@ -266,6 +273,12 @@ export function VoiceNoteTranscript({
         <div role="status" dir="auto">
           {content}
         </div>
+        {view?.state === 'consent' && (
+          <details className="VoiceNoteTranscript__privacy">
+            <summary>{i18n('icu:VoiceNote--downloadDetails')}</summary>
+            {i18n('icu:VoiceNote--privacy')}
+          </details>
+        )}
         {action && (
           <button
             type="button"

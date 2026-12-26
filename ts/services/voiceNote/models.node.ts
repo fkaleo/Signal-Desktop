@@ -96,7 +96,7 @@ export async function download(
   dir: string,
   model: Model,
   signal: AbortSignal,
-  progress: (percent: number) => void
+  progress: (downloadedBytes: number) => void
 ): Promise<void> {
   strictAssert(
     detectors.includes(model) || packs.includes(model),
@@ -134,7 +134,7 @@ export async function download(
       const next = Math.floor((offset * 100) / data.length);
       if (next !== percent) {
         percent = next;
-        progress(percent);
+        progress(offset);
       }
     }
   } finally {

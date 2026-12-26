@@ -67,13 +67,24 @@ export function createTranscriber(
         if (!needed.every(model => approved.includes(model))) {
           return { state: 'consent', models: needed };
         }
+        // Each consent covers one batch. Keep its progress continuous when
+        // switching from language identification to speech detection.
+        const total = needed.reduce((sum, model) => sum + model.bytes, 0);
+        let completed = 0;
         try {
           for (const model of needed) {
             signal.throwIfAborted();
+            const previous = completed;
+            const report = (bytes: number) =>
+              progress({
+                state: 'downloading',
+                model,
+                fractionComplete: (previous + bytes) / total,
+              });
+            report(0);
             // oxlint-disable-next-line no-await-in-loop
-            await download(dir, model, signal, percent =>
-              progress({ state: 'downloading', percent })
-            );
+            await download(dir, model, signal, report);
+            completed += model.bytes;
           }
         } catch {
           return { state: 'downloadFailed' };

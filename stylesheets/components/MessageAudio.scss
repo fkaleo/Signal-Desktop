@@ -235,6 +235,19 @@ $audio-attachment-button-margin-small: 4px;
     }
   }
 
+  &__privacy {
+    @include mixins.font-body-2;
+    margin: 4px;
+
+    summary {
+      cursor: pointer;
+
+      &:focus-visible {
+        @include mixins.axo-focus-ring;
+      }
+    }
+  }
+
   &__action {
     @include mixins.font-body-2-medium;
     padding-block: 4px;
